@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRRCH Ticketing System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif;}
+body{background:linear-gradient(135deg,#f0f4f8,#d9e2ef);}
+
+/* LOGIN */
+#loginBox{
+    background:#fff;width:360px;padding:40px 35px;border-radius:18px;
+    box-shadow:0 12px 30px rgba(0,0,0,0.15);text-align:center;
+    margin:80px auto;transition:0.5s;position:relative;overflow:hidden;
+}
+#loginBox::before{
+    content:"";position:absolute;width:300%;height:300%;
+    background:linear-gradient(45deg,#2d8cf0,#28a745,#ffc107,#dc3545);
+    top:-100%;left:-100%;transform:rotate(45deg);
+    animation: animate 6s linear infinite;
+    z-index:0;
+    opacity:0.2;
+}
+@keyframes animate{
+    0%{transform:rotate(0deg);}
+    100%{transform:rotate(360deg);}
+}
+#loginBox *{position:relative;z-index:1;}
+#loginBox h2{margin-bottom:30px;color:#2d8cf0;font-size:28px;font-weight:600;}
+#loginBox input{width:100%;padding:14px 12px;margin:14px 0;border-radius:10px;border:1px solid #ccc;font-size:15px;transition:0.3s;}
+#loginBox input:focus{border-color:#2d8cf0;box-shadow:0 0 8px rgba(45,140,240,0.25);outline:none;}
+#loginBox button{width:100%;padding:14px;background:#2d8cf0;color:white;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;transition:0.3s;margin-top:10px;}
+#loginBox button:hover{background:#1c6dd0;}
+.error{color:red;font-size:14px;margin-top:10px;}
+
+/* TICKET */
+#ticketBox{display:none;max-width:1050px;margin:40px auto;padding:30px;border-radius:15px;background:#fff;box-shadow:0 6px 25px rgba(0,0,0,0.12);}
+#ticketHeader{background:#2d8cf0;color:white;padding:18px 25px;border-radius:12px 12px 0 0;font-size:22px;font-weight:600;text-align:center;display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;}
+#ticketHeader div{display:flex;gap:10px;align-items:center;}
+#ticketHeader span{font-weight:600;}
+#ticketBox h3{text-align:center;margin-bottom:25px;color:#1c3f6f;font-size:24px;}
+.row{display:flex;gap:20px;flex-wrap:wrap;}
+.form-group{flex:1;min-width:250px;margin-bottom:20px;}
+label{font-weight:600;margin-bottom:6px;display:block;color:#333;}
+input,select,textarea{width:100%;padding:14px 12px;border-radius:10px;border:1px solid #ccc;font-size:14px;transition:0.3s;}
+input:focus,select:focus,textarea:focus{border-color:#2d8cf0;box-shadow:0 0 6px rgba(45,140,240,0.2);outline:none;}
+textarea{min-height:120px;resize:vertical;}
+.radio-group{display:flex;gap:25px;flex-wrap:wrap;align-items:center;}
+.radio-group label{font-weight:normal;cursor:pointer;}
+.footer{display:flex;justify-content:flex-end;margin-top:25px;}
+.btn-submit{padding:14px 28px;font-size:16px;border-radius:10px;border:none;background:#2d8cf0;color:white;cursor:pointer;font-weight:600;transition:0.3s;}
+.btn-submit:hover{background:#1c6dd0;}
+.btn-line-save{padding:6px 12px;background:#28a745;color:white;border:none;border-radius:6px;cursor:pointer;transition:0.3s;}
+.btn-line-save:hover{background:#218838;}
+.btn-line-edit{padding:6px 12px;background:#ffc107;color:white;border:none;border-radius:6px;cursor:pointer;transition:0.3s;margin-left:5px;}
+.btn-line-edit:hover{background:#e0a800;}
+.btn-logout{padding:8px 16px;background:#dc3545;color:white;border:none;border-radius:8px;cursor:pointer;transition:0.3s;display:flex;align-items:center;gap:5px;}
+.btn-logout:hover{background:#c82333;}
+#logoutText{display:none;}
+#logoutBtn:hover #logoutText{display:inline;}
+
+/* TICKET LIST TABLE */
+#ticketList{margin-top:20px;width:100%;border-collapse:collapse;}
+#ticketList th,#ticketList td{border:1px solid #ccc;padding:10px;text-align:left;}
+#ticketList th{background:#2d8cf0;color:white;}
+#ticketList td select{width:100%;}
+
+/* SEARCH BAR */
+#searchTicket,#dashboardSearch{width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;margin-top:5px;}
+
+/* Dashboard */
+#dashboardBox{display:none;max-width:1050px;margin:40px auto;padding:30px;border-radius:15px;background:#fff;box-shadow:0 6px 25px rgba(0,0,0,0.12);}
+.status-buttons{display:flex;gap:15px;margin-bottom:20px;flex-wrap:wrap;}
+.status-buttons button{padding:10px 16px;border:none;border-radius:8px;color:white;font-weight:600;cursor:pointer;position:relative;}
+.status-buttons button span{background:#fff;color:#000;border-radius:50%;padding:2px 6px;margin-left:6px;font-size:12px;}
+
+/* Colors */
+.status-open{background:#17a2b8;}
+.status-completed{background:#28a745;}
+.status-onhold{background:#ffc107;color:#000;}
+.status-pending{background:#6c757d;}
+.status-closed{background:#dc3545;}
+
+/* Responsive */
+@media(max-width:600px){.row{flex-direction:column;}.footer{flex-direction:column;}.btn-submit{width:100%;margin-top:10px;}}
+table{width:100%;border-collapse:collapse;}
+table th, table td{border:1px solid #ccc;padding:8px;text-align:left;}
+table th{background:#2d8cf0;color:white;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+<h2>MRR Children's Hospital</h2>
+<input type="text" id="username" placeholder="Enter Username">
+<input type="password" id="password" placeholder="Enter Password">
+<button onclick="login()">Login</button>
+<div class="error" id="loginError"></div>
+</div>
+
+<!-- TICKET FORM -->
+<div id="ticketBox">
+<div id="ticketHeader">
+<span>MRRCH Ticketing System</span>
+<div>
+<button class="btn-logout status-closed" onclick="showDashboard()">Dashboard</button>
+<button class="btn-logout" id="logoutBtn" title="Logout" onclick="logout()">
+  🔒 <span id="logoutText">Logout</span>
+</button>
+</div>
+</div>
+
+<h3>⚠ Ticket Details</h3>
+
+<div class="row">
+<div class="form-group">
+<label>Product</label>
+<select id="product">
+<option value="">Select Product</option>
+<option>HIMS</option>
+<option>EMR</option>
+</select>
+</div>
+<div class="form-group">
+<label>Module</label>
+<select id="module">
+<option value="">Select Module</option>
+<option>IPD</option>
+<option>OPD</option>
+<option>Stores</option>
+<option>Diagnostics</option>
+<option>Billing</option>
+<option>Masters</option>
+<option>FrontOffice</option>
+<option>OT</option>
+<option>Appointments</option>
+<option>RIS</option>
+<option>Nurse Station</option>
+<option>MRD</option>
+</select>
+</div>
+</div>
+
+<div class="form-group">
+<label>Ticket No *</label>
+<input type="text" id="ticketNo" placeholder="Enter Ticket Number" required>
+</div>
+<div class="form-group">
+<label>Ticket Description</label>
+<textarea id="description" placeholder="Enter description..."></textarea>
+</div>
+
+<div class="form-group">
+<label>Priority</label>
+<div class="radio-group">
+<label><input type="radio" name="priority" value="Critical"> Critical</label>
+<label><input type="radio" name="priority" value="High"> High</label>
+<label><input type="radio" name="priority" value="Medium"> Medium</label>
+<label><input type="radio" name="priority" value="Low"> Low</label>
+</div>
+</div>
+
+<div class="row">
+<div class="form-group">
+<label>Date of Occurrence</label>
+<input type="date" id="date">
+</div>
+<div class="form-group">
+<label>Status</label>
+<select id="status">
+<option>Open</option>
+<option>Closed</option>
+<option>Completed</option>
+<option>On Hold</option>
+<option>Pending</option>
+</select>
+</div>
+</div>
+
+<div class="form-group">
+<label>Comments</label>
+<textarea id="comments" placeholder="Add additional comments..."></textarea>
+</div>
+
+<div class="footer">
+<button class="btn-submit" onclick="addOrUpdateTicket()">Submit</button>
+</div>
+
+<div style="margin-top:20px;margin-bottom:10px;">
+<label for="searchTicket">Search Tickets:</label>
+<input type="text" id="searchTicket" placeholder="Search by Ticket No, Product, Module, Description, Comments" onkeyup="searchTickets()">
+</div>
+
+<table id="ticketList">
+<thead>
+<tr>
+<th>Ticket No</th>
+<th>Product</th>
+<th>Module</th>
+<th>Description</th>
+<th>Priority</th>
+<th>Date</th>
+<th>Status</th>
+<th>Comments</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="ticketBody"></tbody>
+</table>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardBox">
+<h3>📊 Ticket Dashboard</h3>
+<div class="status-buttons">
+<button class="status-open" onclick="showStatusTickets('Open')">Open <span id="countOpen">0</span></button>
+<button class="status-completed" onclick="showStatusTickets('Completed')">Completed <span id="countCompleted">0</span></button>
+<button class="status-pending" onclick="showStatusTickets('Pending')">Pending <span id="countPending">0</span></button>
+<button class="status-onhold" onclick="showStatusTickets('On Hold')">On Hold <span id="countOnHold">0</span></button>
+<button class="status-closed" onclick="showStatusTickets('Closed')">Closed <span id="countClosed">0</span></button>
+</div>
+
+<div style="margin-top:10px;">
+<label for="dashboardSearch">Search in Dashboard:</label>
+<input type="text" id="dashboardSearch" placeholder="Search tickets..." onkeyup="searchDashboardTickets()">
+</div>
+
+<div id="dashboardTickets" style="margin-top:20px;"></div>
+<button class="btn-submit" onclick="backToTicketForm()">Back to Tickets</button>
+</div>
+
+<script>
+let tickets = JSON.parse(localStorage.getItem('tickets')) || [];
+let editIndex = -1;
+let currentDashboardTickets = [];
+
+// LOGIN
+function login() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+    if(username==="mrrch" && password==="12345") {
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("ticketBox").style.display="block";
+        document.getElementById("loginError").innerText = "";
+        renderTickets();
+    } else {
+        document.getElementById("loginError").innerText="Invalid Username or Password";
+    }
+}
+
+// LOGOUT
+function logout() {
+    document.getElementById("loginBox").style.display="block";
+    document.getElementById("ticketBox").style.display="none";
+    document.getElementById("dashboardBox").style.display="none";
+    document.getElementById("username").value="";
+    document.getElementById("password").value="";
+}
+
+// ADD / UPDATE TICKET
+function addOrUpdateTicket() {
+    const ticketNo = document.getElementById("ticketNo").value.trim();
+    if(ticketNo==="") { alert("Ticket No is required!"); return; }
+
+    if(editIndex===-1){
+        if(tickets.some(t=>t.ticketNo===ticketNo)){ alert("Ticket No already exists!"); return; }
+        const ticket = getFormData();
+        tickets.unshift(ticket); // latest ticket top
+    } else {
+        tickets[editIndex] = getFormData();
+        editIndex=-1;
+    }
+    localStorage.setItem('tickets', JSON.stringify(tickets));
+    renderTickets();
+    resetForm();
+}
+
+function getFormData(){
+    return {
+        ticketNo: document.getElementById("ticketNo").value,
+        product: document.getElementById("product").value,
+        module: document.getElementById("module").value,
+        description: document.getElementById("description").value,
+        priority: document.querySelector('input[name="priority"]:checked') ? document.querySelector('input[name="priority"]:checked').value : "",
+        date: document.getElementById("date").value,
+        status: document.getElementById("status").value,
+        comments: document.getElementById("comments").value
+    };
+}
+
+function resetForm() {
+    document.getElementById("ticketNo").value="";
+    document.getElementById("description").value="";
+    document.getElementById("comments").value="";
+    document.getElementById("product").value="";
+    document.getElementById("module").value="";
+    document.querySelectorAll('input[name="priority"]').forEach(i=>i.checked=false);
+    document.getElementById("date").value="";
+    document.getElementById("status").value="Open";
+}
+
+// RENDER
+function renderTickets(filteredTickets = tickets) {
+    const tbody = document.getElementById("ticketBody");
+    tbody.innerHTML = "";
+    filteredTickets.forEach((t,i)=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${t.ticketNo}</td>
+            <td>${t.product}</td>
+            <td>${t.module}</td>
+            <td>${t.description}</td>
+            <td>${t.priority}</td>
+            <td>${t.date}</td>
+            <td>
+                <select id="statusSelect${i}">
+                    <option ${t.status==='Open'?'selected':''}>Open</option>
+                    <option ${t.status==='Closed'?'selected':''}>Closed</option>
+                    <option ${t.status==='Completed'?'selected':''}>Completed</option>
+                    <option ${t.status==='On Hold'?'selected':''}>On Hold</option>
+                    <option ${t.status==='Pending'?'selected':''}>Pending</option>
+                </select>
+            </td>
+            <td>${t.comments}</td>
+            <td>
+                <button class="btn-line-save" onclick="saveStatus(${i})">Save</button>
+                <button class="btn-line-edit" onclick="editTicket(${i})">Edit</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// SAVE STATUS
+function saveStatus(index){
+    const select = document.getElementById(`statusSelect${index}`);
+    tickets[index].status = select.value;
+    localStorage.setItem('tickets', JSON.stringify(tickets));
+    alert(`Ticket ${tickets[index].ticketNo} status updated to ${select.value}`);
+}
+
+// EDIT TICKET
+function editTicket(index){
+    const t = tickets[index];
+    document.getElementById("ticketNo").value = t.ticketNo;
+    document.getElementById("product").value = t.product;
+    document.getElementById("module").value = t.module;
+    document.getElementById("description").value = t.description;
+    document.querySelectorAll('input[name="priority"]').forEach(i=>i.checked=i.value===t.priority);
+    document.getElementById("date").value = t.date;
+    document.getElementById("status").value = t.status;
+    document.getElementById("comments").value = t.comments;
+    editIndex = index;
+}
+
+// SEARCH
+function searchTickets() {
+    const query = document.getElementById('searchTicket').value.toLowerCase();
+    const filtered = tickets.filter(t=>{
+        return t.ticketNo.toLowerCase().includes(query) ||
+               t.product.toLowerCase().includes(query) ||
+               t.module.toLowerCase().includes(query) ||
+               t.description.toLowerCase().includes(query) ||
+               t.comments.toLowerCase().includes(query) ||
+               t.status.toLowerCase().includes(query);
+    });
+    renderTickets(filtered);
+}
+
+// DASHBOARD
+function showDashboard() {
+    document.getElementById("ticketBox").style.display="none";
+    document.getElementById("dashboardBox").style.display="block";
+    updateDashboardCounts();
+}
+
+function backToTicketForm() {
+    document.getElementById("dashboardBox").style.display="none";
+    document.getElementById("ticketBox").style.display="block";
+}
+
+function updateDashboardCounts() {
+    const statusCounts = {Open:0, Completed:0, Pending:0, "On Hold":0, Closed:0};
+    tickets.forEach(t=>{statusCounts[t.status] = (statusCounts[t.status]||0)+1;});
+    document.getElementById("countOpen").innerText=statusCounts.Open;
+    document.getElementById("countCompleted").innerText=statusCounts.Completed;
+    document.getElementById("countPending").innerText=statusCounts.Pending;
+    document.getElementById("countOnHold").innerText=statusCounts["On Hold"];
+    document.getElementById("countClosed").innerText=statusCounts.Closed;
+}
+
+function showStatusTickets(status) {
+    const filtered = tickets.filter(t=>t.status===status);
+    currentDashboardTickets = filtered;
+    renderDashboardTable(filtered);
+}
+
+function renderDashboardTable(data) {
+    const container = document.getElementById("dashboardTickets");
+    let html = `<table><thead>
+        <tr><th>Ticket No</th><th>Product</th><th>Module</th><th>Description</th><th>Priority</th><th>Date</th><th>Status</th><th>Comments</th></tr>
+        </thead><tbody>`;
+    data.forEach(t=>{
+        html+=`<tr>
+            <td>${t.ticketNo}</td>
+            <td>${t.product}</td>
+            <td>${t.module}</td>
+            <td>${t.description}</td>
+            <td>${t.priority}</td>
+            <td>${t.date}</td>
+            <td>${t.status}</td>
+            <td>${t.comments}</td>
+        </tr>`;
+    });
+    html+="</tbody></table>";
+    container.innerHTML = html;
+}
+
+// DASHBOARD SEARCH
+function searchDashboardTickets() {
+    const query = document.getElementById('dashboardSearch').value.toLowerCase();
+    const filtered = currentDashboardTickets.filter(t=>{
+        return t.ticketNo.toLowerCase().includes(query) ||
+               t.product.toLowerCase().includes(query) ||
+               t.module.toLowerCase().includes(query) ||
+               t.description.toLowerCase().includes(query) ||
+               t.comments.toLowerCase().includes(query) ||
+               t.status.toLowerCase().includes(query);
+    });
+    renderDashboardTable(filtered);
+}
+</script>
+
+</body>
+</html>
